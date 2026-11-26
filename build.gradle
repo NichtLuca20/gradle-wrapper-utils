@@ -5,6 +5,18 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
+// MC 26.3 is unobfuscated: no ProGuard mappings, no intermediary.
+// Generate a minimal Tiny v2 JAR (official→named, identity) at config time.
+def emptyMappingsJar = new File("${buildDir}/generated-mappings/empty-v2.jar")
+if (!emptyMappingsJar.exists()) {
+    emptyMappingsJar.parentFile.mkdirs()
+    def zos = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(emptyMappingsJar))
+    zos.putNextEntry(new java.util.zip.ZipEntry("mappings/mappings.tiny"))
+    zos.write("tiny\t2\t0\tofficial\tnamed\n".bytes)
+    zos.closeEntry()
+    zos.close()
+}
+
 repositories {
     mavenCentral()
     maven { url 'https://maven.fabricmc.net/' }
@@ -13,7 +25,7 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.layered {}
+    mappings files(emptyMappingsJar)
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
