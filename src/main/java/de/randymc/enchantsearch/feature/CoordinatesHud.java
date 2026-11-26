@@ -1,7 +1,7 @@
 package de.randymc.enchantsearch.feature;
 
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -11,16 +11,17 @@ import net.minecraft.world.entity.player.Player;
 public class CoordinatesHud {
 
     public static void register() {
-        HudElementRegistry.addLast(
-            Identifier.of("randymc", "coordshud"),
+        // attachElementAfter inherits vanilla render condition (hidden when GUI open or debug overlay active)
+        HudElementRegistry.attachElementAfter(
+            VanillaHudElements.BOSS_BAR,
+            Identifier.fromNamespaceAndPath("randymc", "coordshud"),
             CoordinatesHud::render
         );
     }
 
     private static void render(GuiGraphicsExtractor ctx, DeltaTracker ticker) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.options.renderDebug()) return;
-        if (client.getScreen() != null) return;
+        if (client.player == null) return;
 
         Player player = client.player;
         double x = player.getX();
@@ -29,7 +30,7 @@ public class CoordinatesHud {
         String facing = getFacing(player.getYRot());
 
         String line = String.format("§7X §f%.0f  §7Y §f%.0f  §7Z §f%.0f  §7[§f%s§7]", x, y, z, facing);
-        ctx.drawString(client.font, line, 2, 2, 0xFFFFFFFF, true);
+        ctx.drawString(client.font, line, 2, 2, 0xFFFFFFFF);
     }
 
     private static String getFacing(float yaw) {

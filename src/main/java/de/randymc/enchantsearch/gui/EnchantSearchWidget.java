@@ -64,7 +64,7 @@ public class EnchantSearchWidget extends EditBox {
     }
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    protected void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         int x = this.getX();
         int y = this.getY();
         int w = this.getWidth();
@@ -83,10 +83,10 @@ public class EnchantSearchWidget extends EditBox {
                 this.font,
                 "§7Enchant suchen... (Strg+F)",
                 x + 3, y + (h - 8) / 2,
-                COLOR_HINT, false
+                COLOR_HINT
             );
         } else {
-            super.renderWidget(context, mouseX, mouseY, delta);
+            super.extractRenderState(context, mouseX, mouseY, delta);
         }
 
         // Match counter on the right side of the bar
@@ -94,7 +94,7 @@ public class EnchantSearchWidget extends EditBox {
             String countText = matchCount + "/" + totalCount;
             int countColor = matchCount > 0 ? COLOR_MATCH_COUNT : COLOR_NO_MATCH;
             int textX = x + w - this.font.width(countText) - 3;
-            context.drawString(this.font, countText, textX, y + (h - 8) / 2, countColor, true);
+            context.drawString(this.font, countText, textX, y + (h - 8) / 2, countColor);
         }
 
         // Label above the bar
@@ -102,7 +102,7 @@ public class EnchantSearchWidget extends EditBox {
             this.font,
             Component.literal("§5§lEnchant-Suche"),
             x, y - 11,
-            0xFFFFFFFF, true
+            0xFFFFFFFF
         );
     }
 

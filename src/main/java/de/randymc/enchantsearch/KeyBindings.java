@@ -12,10 +12,10 @@ public class KeyBindings {
         if (client == null) return false;
         var window = client.getWindow();
         if (window == null) return false;
-        return InputConstants.isKeyDown(window.getHandle(), glfwKey);
+        return InputConstants.isKeyDown(window.getWindowHandle(), glfwKey);
     }
 
-    // Raw GLFW key codes (no LWJGL dependency needed)
+    // Raw GLFW key codes
     public static final int ZOOM        = 67;   // GLFW_KEY_C
     public static final int FULLBRIGHT  = 296;  // GLFW_KEY_F7
     public static final int AUTO_SPRINT = 297;  // GLFW_KEY_F8
