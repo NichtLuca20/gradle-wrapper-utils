@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
@@ -30,7 +29,7 @@ public class CoordinatesHud {
         String facing = getFacing(player.getYRot());
 
         String line = "X " + x + "  Y " + y + "  Z " + z + "  [" + facing + "]";
-        ctx.drawString(client.font, Component.literal(line).getVisualOrderText(), 2, 2, 0xFFFFFF);
+        ctx.text(client.font, line, 2, 2, 0xFFFFFF);
     }
 
     private static String getFacing(float yaw) {

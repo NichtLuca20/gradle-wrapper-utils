@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -31,35 +30,39 @@ public class ArmorHud {
                 EquipmentSlot.HEAD, EquipmentSlot.CHEST,
                 EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             ItemStack stack = client.player.getItemBySlot(slot);
-            if (stack.isEmpty() || !stack.isDamageableItem()) continue;
+            if (stack.isEmpty()) continue;
 
-            int cur = stack.getMaxDamage() - stack.getDamageValue();
-            int max = stack.getMaxDamage();
-            float ratio = (float) cur / max;
-            int color = ratio > 0.5f ? 0x55FF55 : ratio > 0.25f ? 0xFFAA00 : 0xFF5555;
+            // Item icon + vanilla decorations (durability bar)
+            ctx.item(stack, screenWidth - 18, y);
+            ctx.itemDecorations(client.font, stack, screenWidth - 18, y);
 
-            String prefix = switch (slot) {
-                case HEAD  -> "H: ";
-                case CHEST -> "C: ";
-                case LEGS  -> "L: ";
-                case FEET  -> "F: ";
-                default    -> "?: ";
-            };
-            String text = prefix + cur + "/" + max;
-            int textX = screenWidth - 2 - client.font.width(text);
-            ctx.drawString(client.font, Component.literal(text).getVisualOrderText(), textX, y, color);
-            y += 10;
+            // Durability number to the left of the icon
+            if (stack.isDamageableItem()) {
+                int cur = stack.getMaxDamage() - stack.getDamageValue();
+                int max = stack.getMaxDamage();
+                float ratio = (float) cur / max;
+                int color = ratio > 0.5f ? 0x55FF55 : ratio > 0.25f ? 0xFFAA00 : 0xFF5555;
+                String durStr = cur + "";
+                ctx.text(client.font, durStr,
+                    screenWidth - 22 - client.font.width(durStr),
+                    y + 4, color);
+            }
+            y += 18;
         }
 
+        // Offhand (shield etc.)
         ItemStack offhand = client.player.getOffhandItem();
         if (!offhand.isEmpty() && offhand.isDamageableItem()) {
+            ctx.item(offhand, screenWidth - 18, y);
+            ctx.itemDecorations(client.font, offhand, screenWidth - 18, y);
             int cur = offhand.getMaxDamage() - offhand.getDamageValue();
             int max = offhand.getMaxDamage();
             float ratio = (float) cur / max;
             int color = ratio > 0.5f ? 0x55FF55 : ratio > 0.25f ? 0xFFAA00 : 0xFF5555;
-            String text = "O: " + cur + "/" + max;
-            int textX = screenWidth - 2 - client.font.width(text);
-            ctx.drawString(client.font, Component.literal(text).getVisualOrderText(), textX, y, color);
+            String durStr = cur + "";
+            ctx.text(client.font, durStr,
+                screenWidth - 22 - client.font.width(durStr),
+                y + 4, color);
         }
     }
 }

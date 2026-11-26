@@ -78,12 +78,8 @@ public class EnchantSearchWidget extends EditBox {
         context.fill(x, y, x + w, y + h, COLOR_BG);
 
         if (getValue().isEmpty() && !isFocused()) {
-            context.drawString(
-                this.font,
-                Component.literal("Enchant suchen... (Strg+F)").getVisualOrderText(),
-                x + 3, y + (h - 8) / 2,
-                COLOR_HINT
-            );
+            context.text(this.font, "Enchant suchen... (Strg+F)",
+                x + 3, y + (h - 8) / 2, COLOR_HINT);
         } else {
             super.extractRenderState(context, mouseX, mouseY, delta);
         }
@@ -92,16 +88,12 @@ public class EnchantSearchWidget extends EditBox {
             String countText = matchCount + "/" + totalCount;
             int countColor = matchCount > 0 ? COLOR_MATCH_COUNT : COLOR_NO_MATCH;
             int textX = x + w - this.font.width(countText) - 3;
-            context.drawString(this.font, Component.literal(countText).getVisualOrderText(),
-                textX, y + (h - 8) / 2, countColor);
+            context.text(this.font, countText, textX, y + (h - 8) / 2, countColor);
         }
 
-        context.drawString(
-            this.font,
-            Component.literal("Enchant-Suche").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD).getVisualOrderText(),
-            x, y - 11,
-            0xFFFFFF
-        );
+        context.text(this.font,
+            Component.literal("Enchant-Suche").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD),
+            x, y - 11, 0xFFFFFF);
     }
 
     public void renderSlotDimming(GuiGraphicsExtractor context, int guiX, int guiY) {
