@@ -1,5 +1,6 @@
 package de.randymc.enchantsearch;
 
+import de.randymc.enchantsearch.feature.*;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,6 +11,12 @@ public class EnchantSearchMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        LOGGER.info("RandyMC Enchant Search geladen!");
+        KeyBindings.register();
+        CoordinatesHud.register();
+        ArmorHud.register();
+        FullbrightFeature.register();
+        AutoSprintFeature.register();
+        AutoReconnectFeature.register();
+        LOGGER.info("RandyMC QoL geladen!");
     }
 }

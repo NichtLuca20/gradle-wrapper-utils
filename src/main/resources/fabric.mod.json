@@ -3,8 +3,8 @@
   "id": "enchantsearch",
   "version": "${version}",
 
-  "name": "RandyMC Enchant Search",
-  "description": "Suche nach Enchantments in Kisten auf randymc.de",
+  "name": "RandyMC QoL",
+  "description": "Quality-of-Life Features fuer randymc.de: Enchant-Suche, Coords, Zoom, Fullbright, Auto-Reconnect & mehr",
   "authors": ["randymc"],
   "contact": {
     "homepage": "https://randymc.de"
@@ -27,7 +27,7 @@
 
   "depends": {
     "fabricloader": ">=0.15.0",
-    "minecraft": "~1.21",
+    "minecraft": "*",
     "java": ">=21",
     "fabric-api": "*"
   }
