@@ -18,7 +18,7 @@ public class ArmorHud {
 
     private static void render(DrawContext ctx, RenderTickCounter ticker) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.options.debugEnabled) return;
+        if (client.player == null || client.inGameHud.getDebugHud().shouldShowDebugHud()) return;
         if (client.currentScreen != null) return;
 
         // Collect non-empty armor pieces (head → feet order)

@@ -14,7 +14,7 @@ public class CoordinatesHud {
 
     private static void render(DrawContext ctx, RenderTickCounter ticker) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.options.debugEnabled) return;
+        if (client.player == null || client.inGameHud.getDebugHud().shouldShowDebugHud()) return;
         if (client.currentScreen != null) return;
 
         PlayerEntity player = client.player;

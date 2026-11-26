@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(DisconnectedScreen.class)
 public abstract class DisconnectedScreenMixin extends Screen {
 
-    @Unique private int es_countdown = 10 * 20; // 10 seconds in ticks
+    @Unique private int es_countdown = 10 * 20;
     @Unique private ButtonWidget es_reconnectBtn;
 
     protected DisconnectedScreenMixin(Text title) { super(title); }
@@ -40,10 +40,9 @@ public abstract class DisconnectedScreenMixin extends Screen {
     @Inject(method = "render", at = @At("TAIL"))
     private void es_tickCountdown(DrawContext ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         if (es_reconnectBtn == null || AutoReconnectFeature.lastServerAddress == null) return;
-
         if (es_countdown > 0) {
             es_countdown--;
-            int secs = es_countdown / 20 + 1;
+            int secs = Math.max(1, es_countdown / 20 + 1);
             es_reconnectBtn.setMessage(Text.literal("§aReconnect (" + secs + "s)"));
             if (es_countdown == 0) es_doReconnect();
         }
@@ -56,17 +55,18 @@ public abstract class DisconnectedScreenMixin extends Screen {
         if (addr == null) return;
 
         ServerInfo info = new ServerInfo("RandyMC", addr, ServerInfo.ServerType.OTHER);
-        client.world.disconnect();
-        client.disconnect();
-        ConnectScreen_connect(client, info);
-    }
+        client.disconnect(new MultiplayerScreen(new TitleScreen()));
 
-    @Unique
-    private void ConnectScreen_connect(MinecraftClient client, ServerInfo info) {
-        // Navigate back via MultiplayerScreen which handles the actual connection
-        MultiplayerScreen mpScreen = new MultiplayerScreen(new TitleScreen());
-        net.minecraft.client.gui.screen.ConnectScreen.connect(
-            mpScreen, client, ServerAddress.parse(info.address), info, false, null
+        // Schedule the actual connect on the next tick so the disconnect finishes first
+        client.execute(() ->
+            net.minecraft.client.gui.screen.multiplayer.ConnectScreen.connect(
+                new MultiplayerScreen(new TitleScreen()),
+                client,
+                ServerAddress.parse(addr),
+                info,
+                false,
+                null
+            )
         );
     }
 }
