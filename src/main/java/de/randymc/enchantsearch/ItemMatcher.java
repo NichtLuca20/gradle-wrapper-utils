@@ -1,12 +1,12 @@
 package de.randymc.enchantsearch;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.ItemEnchantmentsComponent;
-import net.minecraft.component.type.LoreComponent;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.text.Text;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemEnchantments;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 
@@ -19,33 +19,33 @@ public class ItemMatcher {
         String q = stripFormatting(query).toLowerCase(Locale.ROOT);
 
         // Item display name (custom name or translated default name)
-        if (containsCI(stripFormatting(stack.getName().getString()), q)) return true;
+        if (containsCI(stripFormatting(stack.getHoverName().getString()), q)) return true;
 
         // Custom name component
-        Text customName = stack.get(DataComponentTypes.CUSTOM_NAME);
+        Component customName = stack.get(DataComponents.CUSTOM_NAME);
         if (customName != null && containsCI(stripFormatting(customName.getString()), q)) return true;
 
         // Lore lines — custom server enchantments are usually stored here
-        LoreComponent lore = stack.get(DataComponentTypes.LORE);
+        ItemLore lore = stack.get(DataComponents.LORE);
         if (lore != null) {
-            for (Text line : lore.lines()) {
+            for (Component line : lore.lines()) {
                 if (containsCI(stripFormatting(line.getString()), q)) return true;
             }
         }
 
         // Standard stored enchantments (enchanted books)
-        ItemEnchantmentsComponent storedEnchants = stack.get(DataComponentTypes.STORED_ENCHANTMENTS);
+        ItemEnchantments storedEnchants = stack.get(DataComponents.STORED_ENCHANTMENTS);
         if (storedEnchants != null) {
-            for (RegistryEntry<Enchantment> entry : storedEnchants.getEnchantments()) {
+            for (Holder<Enchantment> entry : storedEnchants.keySet()) {
                 String name = entry.value().description().getString();
                 if (containsCI(stripFormatting(name), q)) return true;
             }
         }
 
         // Regular enchantments on equipment
-        ItemEnchantmentsComponent enchants = stack.get(DataComponentTypes.ENCHANTMENTS);
+        ItemEnchantments enchants = stack.get(DataComponents.ENCHANTMENTS);
         if (enchants != null) {
-            for (RegistryEntry<Enchantment> entry : enchants.getEnchantments()) {
+            for (Holder<Enchantment> entry : enchants.keySet()) {
                 String name = entry.value().description().getString();
                 if (containsCI(stripFormatting(name), q)) return true;
             }
@@ -54,7 +54,6 @@ public class ItemMatcher {
         return false;
     }
 
-    // Strip Minecraft §-color codes so searches like "Schild" match "§5Obsidian-Schild I"
     private static String stripFormatting(String text) {
         if (text == null) return "";
         return text.replaceAll("§[0-9a-fk-or]", "");

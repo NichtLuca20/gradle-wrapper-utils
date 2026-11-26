@@ -1,68 +1,67 @@
 package de.randymc.enchantsearch.mixin;
 
 import de.randymc.enchantsearch.feature.AutoReconnectFeature;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.DisconnectedScreen;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.network.ServerAddress;
-import net.minecraft.client.network.ServerInfo;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.DisconnectScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(DisconnectedScreen.class)
+@Mixin(DisconnectScreen.class)
 public abstract class DisconnectedScreenMixin extends Screen {
 
     @Unique private int es_countdown = 10 * 20;
-    @Unique private ButtonWidget es_reconnectBtn;
+    @Unique private Button es_reconnectBtn;
 
-    protected DisconnectedScreenMixin(Text title) { super(title); }
+    protected DisconnectedScreenMixin(Component title) { super(title); }
 
     @Inject(method = "init", at = @At("TAIL"))
     private void es_addReconnectButton(CallbackInfo ci) {
         if (AutoReconnectFeature.lastServerAddress == null) return;
 
-        es_reconnectBtn = ButtonWidget.builder(
-            Text.literal("§aReconnect (10s)"),
+        es_reconnectBtn = Button.builder(
+            Component.literal("§aReconnect (10s)"),
             btn -> es_doReconnect()
-        ).dimensions(this.width / 2 - 100, this.height / 2 + 40, 200, 20).build();
+        ).bounds(this.width / 2 - 100, this.height / 2 + 40, 200, 20).build();
 
-        this.addDrawableChild(es_reconnectBtn);
+        this.addRenderableWidget(es_reconnectBtn);
     }
 
     @Inject(method = "render", at = @At("TAIL"))
-    private void es_tickCountdown(DrawContext ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void es_tickCountdown(GuiGraphics ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         if (es_reconnectBtn == null || AutoReconnectFeature.lastServerAddress == null) return;
         if (es_countdown > 0) {
             es_countdown--;
             int secs = Math.max(1, es_countdown / 20 + 1);
-            es_reconnectBtn.setMessage(Text.literal("§aReconnect (" + secs + "s)"));
+            es_reconnectBtn.setMessage(Component.literal("§aReconnect (" + secs + "s)"));
             if (es_countdown == 0) es_doReconnect();
         }
     }
 
     @Unique
     private void es_doReconnect() {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         String addr = AutoReconnectFeature.lastServerAddress;
         if (addr == null) return;
 
-        ServerInfo info = new ServerInfo("RandyMC", addr, ServerInfo.ServerType.OTHER);
-        client.disconnect(new MultiplayerScreen(new TitleScreen()));
+        ServerData info = new ServerData("RandyMC", addr, ServerData.Type.OTHER);
+        client.disconnect(new JoinMultiplayerScreen(new TitleScreen()));
 
-        // Schedule the actual connect on the next tick so the disconnect finishes first
         client.execute(() ->
-            net.minecraft.client.gui.screen.multiplayer.ConnectScreen.connect(
-                new MultiplayerScreen(new TitleScreen()),
+            net.minecraft.client.gui.screens.ConnectScreen.startConnecting(
+                new JoinMultiplayerScreen(new TitleScreen()),
                 client,
-                ServerAddress.parse(addr),
+                ServerAddress.parseString(addr),
                 info,
                 false,
                 null

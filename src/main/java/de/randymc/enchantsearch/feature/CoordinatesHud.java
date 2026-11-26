@@ -1,10 +1,10 @@
 package de.randymc.enchantsearch.feature;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.entity.player.Player;
 
 public class CoordinatesHud {
 
@@ -12,19 +12,19 @@ public class CoordinatesHud {
         HudRenderCallback.EVENT.register(CoordinatesHud::render);
     }
 
-    private static void render(DrawContext ctx, RenderTickCounter ticker) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.inGameHud.getDebugHud().shouldShowDebugHud()) return;
-        if (client.currentScreen != null) return;
+    private static void render(GuiGraphics ctx, DeltaTracker ticker) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || client.options.renderDebug) return;
+        if (client.screen != null) return;
 
-        PlayerEntity player = client.player;
+        Player player = client.player;
         double x = player.getX();
         double y = player.getY();
         double z = player.getZ();
-        String facing = getFacing(player.getYaw());
+        String facing = getFacing(player.getYRot());
 
         String line = String.format("§7X §f%.0f  §7Y §f%.0f  §7Z §f%.0f  §7[§f%s§7]", x, y, z, facing);
-        ctx.drawTextWithShadow(client.textRenderer, line, 2, 2, 0xFFFFFFFF);
+        ctx.drawString(client.font, line, 2, 2, 0xFFFFFFFF, true);
     }
 
     private static String getFacing(float yaw) {

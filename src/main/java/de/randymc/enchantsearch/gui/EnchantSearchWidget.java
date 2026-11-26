@@ -2,43 +2,45 @@ package de.randymc.enchantsearch.gui;
 
 import de.randymc.enchantsearch.ItemMatcher;
 import de.randymc.enchantsearch.SearchState;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.Slot;
 
 import java.util.List;
 
-public class EnchantSearchWidget extends TextFieldWidget {
+public class EnchantSearchWidget extends EditBox {
 
-    // Colors matching the dark-purple RandyMC enchant aesthetic
-    private static final int COLOR_BG         = 0xFF160022;
-    private static final int COLOR_BORDER      = 0xFF7700CC;
-    private static final int COLOR_BORDER_FOCUS= 0xFFAA33FF;
-    private static final int COLOR_MATCH_COUNT = 0xFF55FF55;
-    private static final int COLOR_NO_MATCH    = 0xFFFF5555;
-    private static final int COLOR_HINT        = 0xFF996699;
-    private static final int COLOR_DIM_SLOT    = 0xBB000000;
+    private static final int COLOR_BG          = 0xFF160022;
+    private static final int COLOR_BORDER       = 0xFF7700CC;
+    private static final int COLOR_BORDER_FOCUS = 0xFFAA33FF;
+    private static final int COLOR_MATCH_COUNT  = 0xFF55FF55;
+    private static final int COLOR_NO_MATCH     = 0xFFFF5555;
+    private static final int COLOR_HINT         = 0xFF996699;
+    private static final int COLOR_DIM_SLOT     = 0xBB000000;
 
-    // TextFieldWidget.textRenderer is private in 1.21.1 -> keep our own reference
-    private final TextRenderer font;
+    private final Font font;
     private List<Slot> containerSlots = List.of();
     private int matchCount = 0;
     private int totalCount = 0;
 
-    public EnchantSearchWidget(TextRenderer textRenderer, int x, int y, int width, int height) {
-        super(textRenderer, x, y, width, height, Text.empty());
+    public EnchantSearchWidget(Font textRenderer, int x, int y, int width, int height) {
+        super(textRenderer, x, y, width, height, Component.empty());
         this.font = textRenderer;
         this.setMaxLength(64);
-        this.setDrawsBackground(false);
-        this.setChangedListener(this::onQueryChanged);
+        this.setBordered(false);
+        this.setResponder(this::onQueryChanged);
     }
 
     public void setContainerSlots(List<Slot> slots) {
         this.containerSlots = slots;
         recalcMatches();
     }
+
+    // Keep query across re-inits (window resize)
+    public void setText(String text) { this.setValue(text); }
+    public String getText()          { return this.getValue(); }
 
     private void onQueryChanged(String newQuery) {
         SearchState.query = newQuery;
@@ -54,16 +56,16 @@ public class EnchantSearchWidget extends TextFieldWidget {
         }
         int total = 0, matched = 0;
         for (Slot slot : containerSlots) {
-            if (slot.getStack().isEmpty()) continue;
+            if (slot.getItem().isEmpty()) continue;
             total++;
-            if (ItemMatcher.matches(slot.getStack(), q)) matched++;
+            if (ItemMatcher.matches(slot.getItem(), q)) matched++;
         }
         matchCount = matched;
         totalCount = total;
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
         int x = this.getX();
         int y = this.getY();
         int w = this.getWidth();
@@ -77,40 +79,39 @@ public class EnchantSearchWidget extends TextFieldWidget {
         context.fill(x, y, x + w, y + h, COLOR_BG);
 
         // Placeholder text when empty and unfocused
-        if (getText().isEmpty() && !isFocused()) {
-            context.drawTextWithShadow(
+        if (getValue().isEmpty() && !isFocused()) {
+            context.drawString(
                 this.font,
-                Text.literal("§7Enchant suchen... (Strg+F)"),
+                "§7Enchant suchen... (Strg+F)",
                 x + 3, y + (h - 8) / 2,
-                COLOR_HINT
+                COLOR_HINT, false
             );
         } else {
             super.renderWidget(context, mouseX, mouseY, delta);
         }
 
         // Match counter on the right side of the bar
-        if (!getText().isEmpty()) {
+        if (!getValue().isEmpty()) {
             String countText = matchCount + "/" + totalCount;
             int countColor = matchCount > 0 ? COLOR_MATCH_COUNT : COLOR_NO_MATCH;
-            int textX = x + w - this.font.getWidth(countText) - 3;
-            context.drawTextWithShadow(this.font, countText, textX, y + (h - 8) / 2, countColor);
+            int textX = x + w - this.font.width(countText) - 3;
+            context.drawString(this.font, countText, textX, y + (h - 8) / 2, countColor, true);
         }
 
-        // "Enchant Search" label above the bar
-        context.drawTextWithShadow(
+        // Label above the bar
+        context.drawString(
             this.font,
-            Text.literal("§5§lEnchant-Suche"),
+            Component.literal("§5§lEnchant-Suche"),
             x, y - 11,
-            0xFFFFFFFF
+            0xFFFFFFFF, true
         );
     }
 
-    // Called by ContainerScreenMixin after all items are rendered to dim non-matching slots.
-    public void renderSlotDimming(DrawContext context, int guiX, int guiY) {
-        if (getText().isBlank()) return;
+    public void renderSlotDimming(GuiGraphics context, int guiX, int guiY) {
+        if (getValue().isBlank()) return;
         for (Slot slot : containerSlots) {
-            if (slot.getStack().isEmpty()) continue;
-            if (!ItemMatcher.matches(slot.getStack(), getText())) {
+            if (slot.getItem().isEmpty()) continue;
+            if (!ItemMatcher.matches(slot.getItem(), getValue())) {
                 context.fill(
                     guiX + slot.x,
                     guiY + slot.y,
@@ -123,15 +124,14 @@ public class EnchantSearchWidget extends TextFieldWidget {
     }
 
     public void clearSearch() {
-        this.setText("");
+        this.setValue("");
         SearchState.clear();
         recalcMatches();
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        // Escape clears the search
-        if (keyCode == 256 && !getText().isEmpty()) {
+        if (keyCode == 256 && !getValue().isEmpty()) {
             clearSearch();
             return true;
         }

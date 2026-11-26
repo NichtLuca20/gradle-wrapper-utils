@@ -1,8 +1,8 @@
 package de.randymc.enchantsearch.mixin;
 
 import de.randymc.enchantsearch.KeyBindings;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.Camera;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,7 +14,7 @@ public class GameRendererMixin {
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
     private void onGetFov(Camera camera, float tickDelta, boolean changingFov,
                           CallbackInfoReturnable<Double> cir) {
-        if (KeyBindings.ZOOM != null && KeyBindings.ZOOM.isPressed()) {
+        if (KeyBindings.isDown(KeyBindings.ZOOM)) {
             cir.setReturnValue(cir.getReturnValue() / 4.0);
         }
     }
