@@ -2,6 +2,7 @@ package de.randymc.enchantsearch.gui;
 
 import de.randymc.enchantsearch.ItemMatcher;
 import de.randymc.enchantsearch.SearchState;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -15,9 +16,9 @@ public class EnchantSearchWidget extends EditBox {
     private static final int COLOR_BG          = 0xFF160022;
     private static final int COLOR_BORDER       = 0xFF7700CC;
     private static final int COLOR_BORDER_FOCUS = 0xFFAA33FF;
-    private static final int COLOR_MATCH_COUNT  = 0xFF55FF55;
-    private static final int COLOR_NO_MATCH     = 0xFFFF5555;
-    private static final int COLOR_HINT         = 0xFF996699;
+    private static final int COLOR_MATCH_COUNT  = 0x55FF55;
+    private static final int COLOR_NO_MATCH     = 0xFF5555;
+    private static final int COLOR_HINT         = 0x996699;
     private static final int COLOR_DIM_SLOT     = 0xBB000000;
 
     private final Font font;
@@ -64,24 +65,22 @@ public class EnchantSearchWidget extends EditBox {
     }
 
     @Override
-    protected void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         int x = this.getX();
         int y = this.getY();
         int w = this.getWidth();
         int h = this.getHeight();
 
-        // Outer border
+        // Border
         int border = isFocused() ? COLOR_BORDER_FOCUS : COLOR_BORDER;
         context.fill(x - 1, y - 1, x + w + 1, y + h + 1, border);
-
         // Background
         context.fill(x, y, x + w, y + h, COLOR_BG);
 
-        // Placeholder text when empty and unfocused
         if (getValue().isEmpty() && !isFocused()) {
             context.drawString(
                 this.font,
-                "§7Enchant suchen... (Strg+F)",
+                Component.literal("Enchant suchen... (Strg+F)").getVisualOrderText(),
                 x + 3, y + (h - 8) / 2,
                 COLOR_HINT
             );
@@ -89,20 +88,19 @@ public class EnchantSearchWidget extends EditBox {
             super.extractRenderState(context, mouseX, mouseY, delta);
         }
 
-        // Match counter on the right side of the bar
         if (!getValue().isEmpty()) {
             String countText = matchCount + "/" + totalCount;
             int countColor = matchCount > 0 ? COLOR_MATCH_COUNT : COLOR_NO_MATCH;
             int textX = x + w - this.font.width(countText) - 3;
-            context.drawString(this.font, countText, textX, y + (h - 8) / 2, countColor);
+            context.drawString(this.font, Component.literal(countText).getVisualOrderText(),
+                textX, y + (h - 8) / 2, countColor);
         }
 
-        // Label above the bar
         context.drawString(
             this.font,
-            Component.literal("§5§lEnchant-Suche"),
+            Component.literal("Enchant-Suche").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD).getVisualOrderText(),
             x, y - 11,
-            0xFFFFFFFF
+            0xFFFFFF
         );
     }
 

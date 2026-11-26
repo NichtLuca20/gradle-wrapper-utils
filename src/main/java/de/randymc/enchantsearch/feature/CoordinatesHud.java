@@ -5,13 +5,13 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
 public class CoordinatesHud {
 
     public static void register() {
-        // attachElementAfter inherits vanilla render condition (hidden when GUI open or debug overlay active)
         HudElementRegistry.attachElementAfter(
             VanillaHudElements.BOSS_BAR,
             Identifier.fromNamespaceAndPath("randymc", "coordshud"),
@@ -24,13 +24,13 @@ public class CoordinatesHud {
         if (client.player == null) return;
 
         Player player = client.player;
-        double x = player.getX();
-        double y = player.getY();
-        double z = player.getZ();
+        int x = (int) player.getX();
+        int y = (int) player.getY();
+        int z = (int) player.getZ();
         String facing = getFacing(player.getYRot());
 
-        String line = String.format("§7X §f%.0f  §7Y §f%.0f  §7Z §f%.0f  §7[§f%s§7]", x, y, z, facing);
-        ctx.drawString(client.font, line, 2, 2, 0xFFFFFFFF);
+        String line = "X " + x + "  Y " + y + "  Z " + z + "  [" + facing + "]";
+        ctx.drawString(client.font, Component.literal(line).getVisualOrderText(), 2, 2, 0xFFFFFF);
     }
 
     private static String getFacing(float yaw) {

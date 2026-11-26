@@ -1,22 +1,28 @@
 package de.randymc.enchantsearch;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.Minecraft;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.KeyMapping;
 
 public class KeyBindings {
 
-    public static void register() { }
+    public static KeyMapping ZOOM;
+    public static KeyMapping FULLBRIGHT;
+    public static KeyMapping AUTO_SPRINT;
 
-    public static boolean isDown(int glfwKey) {
-        Minecraft client = Minecraft.getInstance();
-        if (client == null) return false;
-        var window = client.getWindow();
-        if (window == null) return false;
-        return InputConstants.isKeyDown(window.getWindowHandle(), glfwKey);
+    public static void register() {
+        ZOOM = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.randymc.zoom", InputConstants.Type.KEYSYM, 67, "key.categories.misc")
+        );
+        FULLBRIGHT = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.randymc.fullbright", InputConstants.Type.KEYSYM, 296, "key.categories.misc")
+        );
+        AUTO_SPRINT = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.randymc.autosprint", InputConstants.Type.KEYSYM, 297, "key.categories.misc")
+        );
     }
 
-    // Raw GLFW key codes
-    public static final int ZOOM        = 67;   // GLFW_KEY_C
-    public static final int FULLBRIGHT  = 296;  // GLFW_KEY_F7
-    public static final int AUTO_SPRINT = 297;  // GLFW_KEY_F8
+    public static boolean isDown(KeyMapping keyMapping) {
+        return keyMapping != null && keyMapping.isDown();
+    }
 }
