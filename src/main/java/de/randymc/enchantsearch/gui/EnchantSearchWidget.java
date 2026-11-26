@@ -21,12 +21,15 @@ public class EnchantSearchWidget extends TextFieldWidget {
     private static final int COLOR_HINT        = 0xFF996699;
     private static final int COLOR_DIM_SLOT    = 0xBB000000;
 
+    // TextFieldWidget.textRenderer is private in 1.21.1 -> keep our own reference
+    private final TextRenderer font;
     private List<Slot> containerSlots = List.of();
     private int matchCount = 0;
     private int totalCount = 0;
 
     public EnchantSearchWidget(TextRenderer textRenderer, int x, int y, int width, int height) {
         super(textRenderer, x, y, width, height, Text.empty());
+        this.font = textRenderer;
         this.setMaxLength(64);
         this.setDrawsBackground(false);
         this.setChangedListener(this::onQueryChanged);
@@ -76,7 +79,7 @@ public class EnchantSearchWidget extends TextFieldWidget {
         // Placeholder text when empty and unfocused
         if (getText().isEmpty() && !isFocused()) {
             context.drawTextWithShadow(
-                this.textRenderer,
+                this.font,
                 Text.literal("§7Enchant suchen... (Strg+F)"),
                 x + 3, y + (h - 8) / 2,
                 COLOR_HINT
@@ -89,13 +92,13 @@ public class EnchantSearchWidget extends TextFieldWidget {
         if (!getText().isEmpty()) {
             String countText = matchCount + "/" + totalCount;
             int countColor = matchCount > 0 ? COLOR_MATCH_COUNT : COLOR_NO_MATCH;
-            int textX = x + w - this.textRenderer.getWidth(countText) - 3;
-            context.drawTextWithShadow(this.textRenderer, countText, textX, y + (h - 8) / 2, countColor);
+            int textX = x + w - this.font.getWidth(countText) - 3;
+            context.drawTextWithShadow(this.font, countText, textX, y + (h - 8) / 2, countColor);
         }
 
         // "Enchant Search" label above the bar
         context.drawTextWithShadow(
-            this.textRenderer,
+            this.font,
             Text.literal("§5§lEnchant-Suche"),
             x, y - 11,
             0xFFFFFFFF

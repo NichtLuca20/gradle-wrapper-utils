@@ -21,7 +21,7 @@ public abstract class HandledScreenSlotMixin<T extends ScreenHandler> {
     // Fallback slot dimming — also covers screens that aren't GenericContainerScreen
     // but share the same SlotMixin. The overlay is intentionally lightweight:
     // a semi-transparent black fill placed right after each slot is drawn.
-    @Inject(method = "renderSlot", at = @At("TAIL"))
+    @Inject(method = "drawSlot", at = @At("TAIL"))
     private void es_afterRenderSlot(DrawContext context, Slot slot, CallbackInfo ci) {
         if (!SearchState.isActive()) return;
         if (slot.getStack().isEmpty()) return;
