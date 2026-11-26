@@ -65,7 +65,7 @@ public class EnchantSearchWidget extends EditBox {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         int x = this.getX();
         int y = this.getY();
         int w = this.getWidth();
@@ -81,7 +81,7 @@ public class EnchantSearchWidget extends EditBox {
             context.text(this.font, "Enchant suchen... (Strg+F)",
                 x + 3, y + (h - 8) / 2, COLOR_HINT);
         } else {
-            super.extractRenderState(context, mouseX, mouseY, delta);
+            super.extractWidgetRenderState(context, mouseX, mouseY, delta);
         }
 
         if (!getValue().isEmpty()) {
