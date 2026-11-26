@@ -1,21 +1,26 @@
 package de.randymc.enchantsearch.feature;
 
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
 public class CoordinatesHud {
 
     public static void register() {
-        HudRenderCallback.EVENT.register(CoordinatesHud::render);
+        HudElementRegistry.addLast(
+            Identifier.of("randymc", "coordshud"),
+            CoordinatesHud::render
+        );
     }
 
-    private static void render(GuiGraphics ctx, DeltaTracker ticker) {
+    private static void render(GuiGraphicsExtractor ctx, DeltaTracker ticker) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.options.renderDebug) return;
-        if (client.screen != null) return;
+        if (client.player == null || client.options.renderDebug()) return;
+        if (client.getScreen() != null) return;
 
         Player player = client.player;
         double x = player.getX();

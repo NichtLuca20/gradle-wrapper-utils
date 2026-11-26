@@ -2,9 +2,8 @@ package de.randymc.enchantsearch.mixin;
 
 import de.randymc.enchantsearch.feature.AutoReconnectFeature;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.DisconnectScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
@@ -17,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(DisconnectScreen.class)
+@Mixin(targets = "net.minecraft.client.gui.screens.DisconnectScreen")
 public abstract class DisconnectedScreenMixin extends Screen {
 
     @Unique private int es_countdown = 10 * 20;
@@ -38,7 +37,7 @@ public abstract class DisconnectedScreenMixin extends Screen {
     }
 
     @Inject(method = "render", at = @At("TAIL"))
-    private void es_tickCountdown(GuiGraphics ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void es_tickCountdown(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         if (es_reconnectBtn == null || AutoReconnectFeature.lastServerAddress == null) return;
         if (es_countdown > 0) {
             es_countdown--;
@@ -55,7 +54,7 @@ public abstract class DisconnectedScreenMixin extends Screen {
         if (addr == null) return;
 
         ServerData info = new ServerData("RandyMC", addr, ServerData.Type.OTHER);
-        client.disconnect(new JoinMultiplayerScreen(new TitleScreen()));
+        client.disconnect(new JoinMultiplayerScreen(new TitleScreen()), false, false);
 
         client.execute(() ->
             net.minecraft.client.gui.screens.ConnectScreen.startConnecting(

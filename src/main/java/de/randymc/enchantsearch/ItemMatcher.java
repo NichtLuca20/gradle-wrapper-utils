@@ -1,10 +1,9 @@
 package de.randymc.enchantsearch;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemEnchantments;
 import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.core.Holder;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.network.chat.Component;
 
@@ -33,8 +32,8 @@ public class ItemMatcher {
             }
         }
 
-        // Standard stored enchantments (enchanted books)
-        ItemEnchantments storedEnchants = stack.get(DataComponents.STORED_ENCHANTMENTS);
+        // Standard stored enchantments (enchanted books) — use var to avoid import of moved class
+        var storedEnchants = stack.get(DataComponents.STORED_ENCHANTMENTS);
         if (storedEnchants != null) {
             for (Holder<Enchantment> entry : storedEnchants.keySet()) {
                 String name = entry.value().description().getString();
@@ -43,7 +42,7 @@ public class ItemMatcher {
         }
 
         // Regular enchantments on equipment
-        ItemEnchantments enchants = stack.get(DataComponents.ENCHANTMENTS);
+        var enchants = stack.get(DataComponents.ENCHANTMENTS);
         if (enchants != null) {
             for (Holder<Enchantment> entry : enchants.keySet()) {
                 String name = entry.value().description().getString();

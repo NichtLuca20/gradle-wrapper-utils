@@ -1,9 +1,12 @@
 package de.randymc.enchantsearch.feature;
 
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -12,18 +15,24 @@ import java.util.List;
 public class ArmorHud {
 
     public static void register() {
-        HudRenderCallback.EVENT.register(ArmorHud::render);
+        HudElementRegistry.addLast(
+            Identifier.of("randymc", "armorhud"),
+            ArmorHud::render
+        );
     }
 
-    private static void render(GuiGraphics ctx, DeltaTracker ticker) {
+    private static void render(GuiGraphicsExtractor ctx, DeltaTracker ticker) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.options.renderDebug) return;
-        if (client.screen != null) return;
+        if (client.player == null || client.options.renderDebug()) return;
+        if (client.getScreen() != null) return;
 
-        // Collect non-empty armor pieces (head → feet order)
+        // Collect non-empty armor pieces (head → feet order, reversed to head-first)
         List<ItemStack> pieces = new ArrayList<>();
-        for (ItemStack stack : client.player.getArmorSlots()) {
-            if (!stack.isEmpty()) pieces.add(0, stack); // reverse: head first
+        for (EquipmentSlot slot : new EquipmentSlot[]{
+                EquipmentSlot.FEET, EquipmentSlot.LEGS,
+                EquipmentSlot.CHEST, EquipmentSlot.HEAD}) {
+            ItemStack stack = client.player.getItemBySlot(slot);
+            if (!stack.isEmpty()) pieces.add(stack);
         }
 
         // Also show offhand if it has durability (shield, etc.)

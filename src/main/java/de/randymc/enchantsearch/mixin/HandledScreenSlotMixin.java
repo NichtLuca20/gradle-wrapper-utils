@@ -2,7 +2,7 @@ package de.randymc.enchantsearch.mixin;
 
 import de.randymc.enchantsearch.ItemMatcher;
 import de.randymc.enchantsearch.SearchState;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -19,7 +19,7 @@ public abstract class HandledScreenSlotMixin<T extends AbstractContainerMenu> {
     @Shadow protected int topPos;
 
     @Inject(method = "renderSlot", at = @At("TAIL"))
-    private void es_afterRenderSlot(GuiGraphics context, Slot slot, CallbackInfo ci) {
+    private void es_afterRenderSlot(GuiGraphicsExtractor context, Slot slot, CallbackInfo ci) {
         if (!SearchState.isActive()) return;
         if (slot.getItem().isEmpty()) return;
         if (!ItemMatcher.matches(slot.getItem(), SearchState.query)) {

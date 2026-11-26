@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class ContainerScreenMixin<T extends AbstractContainerMenu> extends Screen {
@@ -47,26 +46,6 @@ public abstract class ContainerScreenMixin<T extends AbstractContainerMenu> exte
         es_widget.setText(SearchState.query);
         es_widget.setContainerSlots(this.menu.slots);
         this.addRenderableWidget(es_widget);
-    }
-
-    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    private void es_onKeyPressed(int keyCode, int scanCode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
-        if (es_widget == null) return;
-        if (keyCode == 70 && (modifiers & 2) != 0) {
-            this.setFocused(es_widget);
-            cir.setReturnValue(true);
-            return;
-        }
-        if (!es_widget.isFocused()) return;
-        if (keyCode == 256) {
-            if (!es_widget.getValue().isEmpty()) {
-                es_widget.clearSearch();
-                cir.setReturnValue(true);
-            }
-            return;
-        }
-        es_widget.keyPressed(keyCode, scanCode, modifiers);
-        cir.setReturnValue(true);
     }
 
     @Inject(method = "removed", at = @At("HEAD"))

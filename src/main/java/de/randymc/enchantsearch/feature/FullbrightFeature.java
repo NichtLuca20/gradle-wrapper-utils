@@ -30,8 +30,8 @@ public class FullbrightFeature {
         } else {
             client.options.gamma().set(savedGamma);
         }
-        client.gui.setOverlayMessage(
-            Component.literal(enabled ? "§aFullbright §7AN" : "§cFullbright §7AUS"), false
+        client.player.sendSystemMessage(
+            Component.literal(enabled ? "§aFullbright §7AN" : "§cFullbright §7AUS")
         );
     }
 

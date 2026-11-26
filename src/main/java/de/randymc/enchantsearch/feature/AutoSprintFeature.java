@@ -20,13 +20,13 @@ public class AutoSprintFeature {
         boolean f8Down = KeyBindings.isDown(KeyBindings.AUTO_SPRINT);
         if (f8Down && !f8WasDown) {
             enabled = !enabled;
-            client.gui.setOverlayMessage(
-                Component.literal(enabled ? "§aAuto-Sprint §7AN" : "§cAuto-Sprint §7AUS"), false
+            client.player.sendSystemMessage(
+                Component.literal(enabled ? "§aAuto-Sprint §7AN" : "§cAuto-Sprint §7AUS")
             );
         }
         f8WasDown = f8Down;
 
-        if (enabled && client.player.input.forwardImpulse > 0 && !client.player.isSprinting()) {
+        if (enabled && client.options.keyUp.isDown() && !client.player.isSprinting()) {
             client.player.setSprinting(true);
         }
     }

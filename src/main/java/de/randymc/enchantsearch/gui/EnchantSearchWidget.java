@@ -3,7 +3,7 @@ package de.randymc.enchantsearch.gui;
 import de.randymc.enchantsearch.ItemMatcher;
 import de.randymc.enchantsearch.SearchState;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
@@ -38,7 +38,6 @@ public class EnchantSearchWidget extends EditBox {
         recalcMatches();
     }
 
-    // Keep query across re-inits (window resize)
     public void setText(String text) { this.setValue(text); }
     public String getText()          { return this.getValue(); }
 
@@ -65,7 +64,7 @@ public class EnchantSearchWidget extends EditBox {
     }
 
     @Override
-    public void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         int x = this.getX();
         int y = this.getY();
         int w = this.getWidth();
@@ -107,7 +106,7 @@ public class EnchantSearchWidget extends EditBox {
         );
     }
 
-    public void renderSlotDimming(GuiGraphics context, int guiX, int guiY) {
+    public void renderSlotDimming(GuiGraphicsExtractor context, int guiX, int guiY) {
         if (getValue().isBlank()) return;
         for (Slot slot : containerSlots) {
             if (slot.getItem().isEmpty()) continue;
@@ -127,14 +126,5 @@ public class EnchantSearchWidget extends EditBox {
         this.setValue("");
         SearchState.clear();
         recalcMatches();
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256 && !getValue().isEmpty()) {
-            clearSearch();
-            return true;
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 }
