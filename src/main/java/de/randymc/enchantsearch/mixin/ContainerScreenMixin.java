@@ -13,7 +13,9 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import net.minecraft.client.input.KeyEvent;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class ContainerScreenMixin<T extends AbstractContainerMenu> extends Screen {
@@ -53,5 +55,15 @@ public abstract class ContainerScreenMixin<T extends AbstractContainerMenu> exte
         if (es_widget == null) return;
         SearchState.clear();
         es_widget = null;
+    }
+
+    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+    private void es_keyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        if (es_widget != null && es_widget.isFocused()) {
+            // Let the search widget consume the key; prevents E/Esc closing the inventory while typing
+            if (es_widget.keyPressed(event)) {
+                cir.setReturnValue(true);
+            }
+        }
     }
 }

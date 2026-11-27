@@ -15,41 +15,58 @@ public class ItemMatcher {
         if (query == null || query.isBlank()) return true;
         if (stack == null || stack.isEmpty()) return false;
 
-        String q = stripFormatting(query).toLowerCase(Locale.ROOT);
+        String q = query.trim();
+        String qLower = stripFormatting(q).toLowerCase(Locale.ROOT);
 
-        // Item display name (custom name or translated default name)
-        if (containsCI(stripFormatting(stack.getHoverName().getString()), q)) return true;
-
-        // Custom name component
-        Component customName = stack.get(DataComponents.CUSTOM_NAME);
-        if (customName != null && containsCI(stripFormatting(customName.getString()), q)) return true;
-
-        // Lore lines — custom server enchantments are usually stored here
-        ItemLore lore = stack.get(DataComponents.LORE);
-        if (lore != null) {
-            for (Component line : lore.lines()) {
-                if (containsCI(stripFormatting(line.getString()), q)) return true;
-            }
+        // Prefix filters: lore:<text>, name:<text>, ench:<text>
+        if (qLower.startsWith("lore:")) {
+            String sub = qLower.substring(5);
+            return matchesLore(stack, sub);
+        }
+        if (qLower.startsWith("name:")) {
+            String sub = qLower.substring(5);
+            return matchesName(stack, sub);
+        }
+        if (qLower.startsWith("ench:")) {
+            String sub = qLower.substring(5);
+            return matchesEnchantments(stack, sub);
         }
 
-        // Standard stored enchantments (enchanted books) — use var to avoid import of moved class
+        // No prefix: search everything
+        if (matchesName(stack, qLower)) return true;
+        if (matchesLore(stack, qLower)) return true;
+        if (matchesEnchantments(stack, qLower)) return true;
+        return false;
+    }
+
+    private static boolean matchesName(ItemStack stack, String q) {
+        if (containsCI(stripFormatting(stack.getHoverName().getString()), q)) return true;
+        Component customName = stack.get(DataComponents.CUSTOM_NAME);
+        return customName != null && containsCI(stripFormatting(customName.getString()), q);
+    }
+
+    private static boolean matchesLore(ItemStack stack, String q) {
+        ItemLore lore = stack.get(DataComponents.LORE);
+        if (lore == null) return false;
+        for (Component line : lore.lines()) {
+            if (containsCI(stripFormatting(line.getString()), q)) return true;
+        }
+        return false;
+    }
+
+    private static boolean matchesEnchantments(ItemStack stack, String q) {
         var storedEnchants = stack.get(DataComponents.STORED_ENCHANTMENTS);
         if (storedEnchants != null) {
             for (Holder<Enchantment> entry : storedEnchants.keySet()) {
-                String name = entry.value().description().getString();
-                if (containsCI(stripFormatting(name), q)) return true;
+                if (containsCI(stripFormatting(entry.value().description().getString()), q)) return true;
             }
         }
-
-        // Regular enchantments on equipment
         var enchants = stack.get(DataComponents.ENCHANTMENTS);
         if (enchants != null) {
             for (Holder<Enchantment> entry : enchants.keySet()) {
-                String name = entry.value().description().getString();
-                if (containsCI(stripFormatting(name), q)) return true;
+                if (containsCI(stripFormatting(entry.value().description().getString()), q)) return true;
             }
         }
-
         return false;
     }
 
