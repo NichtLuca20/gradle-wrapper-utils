@@ -46,7 +46,11 @@ tasks.withType(JavaCompile).configureEach {
 java {
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
-    withSourcesJar()
+}
+
+// Sources remapping requires intermediary namespace which MC 26.3 doesn't have
+tasks.configureEach { task ->
+    if (task.name == "remapSourcesJar" || task.name == "sourcesJar") task.enabled = false
 }
 
 jar {
