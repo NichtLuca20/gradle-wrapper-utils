@@ -101,11 +101,19 @@ public class EnchantSearchWidget extends EditBox {
         context.text(this.font,
             Component.literal("Enchant-Suche").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD),
             x, y - 11, 0xFFFFFF);
+
+        // Dim non-matching chest slots (called here so it's always in the widget render pipeline)
+        if (!getValue().isBlank() && guiX > 0) {
+            renderSlotDimming(context, guiX, guiY);
+        }
     }
 
     public void renderSlotDimming(GuiGraphicsExtractor context, int guiX, int guiY) {
         if (getValue().isBlank()) return;
-        for (Slot slot : containerSlots) {
+        // Only dim chest slots — skip the last 36 (player inventory + hotbar)
+        int chestCount = Math.max(0, containerSlots.size() - 36);
+        for (int i = 0; i < chestCount; i++) {
+            Slot slot = containerSlots.get(i);
             if (slot.getItem().isEmpty()) continue;
             if (!ItemMatcher.matches(slot.getItem(), getValue())) {
                 context.fill(
