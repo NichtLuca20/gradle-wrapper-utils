@@ -2,7 +2,7 @@ package de.randymc.enchantsearch.gui;
 
 import de.randymc.enchantsearch.ItemMatcher;
 import de.randymc.enchantsearch.SearchState;
-import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -17,15 +17,14 @@ import java.util.Map;
 
 public class ItemListPanel extends AbstractWidget {
 
-    private final Font font;
     private List<Slot> chestSlots = List.of();
 
-    public ItemListPanel(Font font, int x, int y, int width, int height) {
+    public ItemListPanel(int x, int y, int width, int height) {
         super(x, y, width, height, Component.empty());
-        this.font = font;
+        this.setAlpha(1.0F);
+        this.visible = true;
     }
 
-    /** Pass only the chest slots (not player inventory) */
     public void setSlots(List<Slot> chestSlots) {
         this.chestSlots = chestSlots;
     }
@@ -33,28 +32,27 @@ public class ItemListPanel extends AbstractWidget {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+        Font font = Minecraft.getInstance().font; // always use live MC font
 
-        // Panel background + border
+        // Panel background + borders
         ctx.fill(x, y, x + w, y + h, 0xDD000020);
-        ctx.fill(x, y, x + w, y + 1, 0xFF7700CC);         // top border
-        ctx.fill(x, y + h - 1, x + w, y + h, 0xFF7700CC); // bottom border
-        ctx.fill(x, y, x + 1, y + h, 0xFF7700CC);         // left border
-        ctx.fill(x + w - 1, y, x + w, y + h, 0xFF7700CC); // right border
+        ctx.fill(x, y,         x + w, y + 1,     0xFF7700CC); // top
+        ctx.fill(x, y + h - 1, x + w, y + h,     0xFF7700CC); // bottom
+        ctx.fill(x, y,         x + 1, y + h,     0xFF7700CC); // left
+        ctx.fill(x + w - 1, y, x + w, y + h,     0xFF7700CC); // right
 
         String q = SearchState.query;
 
+        // Always show placeholder so we know the widget is alive
         if (q.isBlank()) {
-            ctx.text(font, Component.literal("Tippe in die Suchleiste").withStyle(ChatFormatting.GRAY),
-                x + 4, y + 4, 0xAAAAAA);
+            ctx.text(font, "Suche eingeben...", x + 4, y + 6, 0x888888);
             return;
         }
 
-        // Header
-        ctx.text(font,
-            Component.literal("Gefilterte Items").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD),
-            x + 4, y + 4, 0xFFFFFF);
+        // Header (plain string, purple color)
+        ctx.text(font, "Gefilterte Items:", x + 4, y + 6, 0xCC66FF);
 
-        // Count total matching stacks (grouped by name)
+        // Group matching items by display name
         Map<String, Integer> groups = new LinkedHashMap<>();
         for (Slot slot : chestSlots) {
             ItemStack stack = slot.getItem();
@@ -64,19 +62,17 @@ public class ItemListPanel extends AbstractWidget {
         }
 
         if (groups.isEmpty()) {
-            ctx.text(font, Component.literal("Keine Treffer").withStyle(ChatFormatting.RED),
-                x + 4, y + 18, 0xFF5555);
+            ctx.text(font, "Keine Treffer", x + 4, y + 20, 0xFF5555);
             return;
         }
 
-        int textY = y + 18;
+        int textY = y + 20;
         for (Map.Entry<String, Integer> e : groups.entrySet()) {
             if (textY + 10 > y + h - 2) break;
             int count = e.getValue();
-            String countStr = count + "x";
-            int countColor = count >= 128 ? 0x55FF55 : count >= 32 ? 0xFFAA00 : 0xFFFFFF;
-            ctx.text(font, Component.literal(countStr).withStyle(ChatFormatting.WHITE), x + 4, textY, countColor);
-            ctx.text(font, Component.literal(" " + e.getKey()), x + 4 + font.width(countStr), textY, 0xDDDDDD);
+            String line = count + "x " + e.getKey();
+            int color = count >= 128 ? 0x55FF55 : count >= 32 ? 0xFFAA00 : 0xFFFFFF;
+            ctx.text(font, line, x + 4, textY, color);
             textY += 11;
         }
     }

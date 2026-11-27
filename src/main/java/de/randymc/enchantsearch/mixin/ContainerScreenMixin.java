@@ -77,7 +77,7 @@ public abstract class ContainerScreenMixin<T extends AbstractContainerMenu> exte
         int panelW = 148;
         int panelH = imageHeight - 18;
 
-        es_panel = new ItemListPanel(this.font, panelX, panelY, panelW, panelH);
+        es_panel = new ItemListPanel(panelX, panelY, panelW, panelH);
         es_panel.setSlots(chestSlots);
         this.addRenderableWidget(es_panel);
 

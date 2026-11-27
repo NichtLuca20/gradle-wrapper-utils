@@ -114,7 +114,6 @@ public class EnchantSearchWidget extends EditBox {
         int chestCount = Math.max(0, containerSlots.size() - 36);
         for (int i = 0; i < chestCount; i++) {
             Slot slot = containerSlots.get(i);
-            if (slot.getItem().isEmpty()) continue;
             if (!ItemMatcher.matches(slot.getItem(), getValue())) {
                 context.fill(
                     guiX + slot.x,
