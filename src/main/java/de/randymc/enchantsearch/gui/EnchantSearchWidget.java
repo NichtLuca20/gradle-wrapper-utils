@@ -25,6 +25,8 @@ public class EnchantSearchWidget extends EditBox {
     private List<Slot> containerSlots = List.of();
     private int matchCount = 0;
     private int totalCount = 0;
+    private int guiX = 0;
+    private int guiY = 0;
 
     public EnchantSearchWidget(Font textRenderer, int x, int y, int width, int height) {
         super(textRenderer, x, y, width, height, Component.empty());
@@ -32,6 +34,11 @@ public class EnchantSearchWidget extends EditBox {
         this.setMaxLength(64);
         this.setBordered(false);
         this.setResponder(this::onQueryChanged);
+    }
+
+    public void setGuiPosition(int x, int y) {
+        this.guiX = x;
+        this.guiY = y;
     }
 
     public void setContainerSlots(List<Slot> slots) {
